@@ -1,6 +1,13 @@
 package com.edutech.progressive.entity;
 
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
+
+@Entity
 public class Team implements Comparable<Team> {
+    @Id
+    @GeneratedValue
     private int teamId;
     private String teamName;
     private String location;
