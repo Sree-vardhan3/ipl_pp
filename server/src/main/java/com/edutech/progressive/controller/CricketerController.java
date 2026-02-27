@@ -1,34 +1,70 @@
 package com.edutech.progressive.controller;
-
+ 
 import com.edutech.progressive.entity.Cricketer;
+import com.edutech.progressive.service.CricketerService;
+import com.edutech.progressive.service.impl.CricketerServiceImplJpa;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.*;
+ 
+import java.sql.SQLException;
 import java.util.List;
+ 
+ 
 @RestController
+@RequestMapping("/cricketer")
 public class CricketerController {
-
+    @Autowired
+    private CricketerServiceImplJpa service;
+ 
+    // GET /cricketer
+    @GetMapping
     public ResponseEntity<List<Cricketer>> getAllCricketers() {
-        return null;
+            return ResponseEntity.ok(service.getAllCricketers());
     }
-
-    public ResponseEntity<Cricketer> getCricketerById(int cricketerId) {
-        return null;
+ 
+    // GET /cricketer/{cricketerId}
+    @GetMapping("/{cricketerId}")
+    public ResponseEntity<Cricketer> getCricketerById(@PathVariable int cricketerId) {
+            return ResponseEntity.ok(service.getCricketerById(cricketerId));
     }
-
-    public ResponseEntity<Integer> addCricketer(Cricketer cricketer) {
-        return null;
+ 
+    // POST /cricketer
+    @PostMapping
+    public ResponseEntity<Integer> addCricketer(@RequestBody Cricketer cricketer) {
+            // Normalize test payloads that send teamId = 0 (avoid Team#0 lookups)
+            Integer id = service.addCricketer(cricketer);
+            return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
-
-    public ResponseEntity<Void> updateCricketer(int cricketerId, Cricketer cricketer) {
-        return null;
+ 
+    // PUT /cricketer/{cricketerId}
+    @PutMapping("/{cricketerId}")
+    public ResponseEntity<Void> updateCricketer(@PathVariable int cricketerId,
+                                                @RequestBody Cricketer cricketer) {
+           cricketer.setCricketerId(cricketerId);
+            service.updateCricketer(cricketer);
+            return ResponseEntity.ok().build();
     }
-
-    public ResponseEntity<Void> deleteCricketer(int cricketerId) {
-        return null;
+ 
+    // DELETE /cricketer/{cricketerId}
+    @DeleteMapping("/{cricketerId}")
+    public ResponseEntity<Void> deleteCricketer(@PathVariable int cricketerId) {
+            // Service layer should ignore missing IDs (idempotent delete)
+            service.deleteCricketer(cricketerId);
+            return ResponseEntity.noContent().build();
     }
-
-    public ResponseEntity<List<Cricketer>> getCricketersByTeam(int teamId) {
-        return null;
+ 
+    // GET /cricketer/team/{teamId}
+    @GetMapping("/team/{teamId}")
+    public ResponseEntity<List<Cricketer>> getCricketersByTeamSimple(@PathVariable int teamId) {
+            return ResponseEntity.ok(service.getCricketersByTeam(teamId));
+    }
+ 
+    // GET /cricketer/cricketer/team/{teamId}  (kept for compatibility with some Day-7 tests)
+    @GetMapping("/cricketer/team/{teamId}")
+    public ResponseEntity<List<Cricketer>> getCricketersByTeam(@PathVariable int teamId) {
+            return ResponseEntity.ok(service.getCricketersByTeam(teamId));
     }
 }

@@ -1,93 +1,85 @@
 package com.edutech.progressive.entity;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import javax.persistence.*;
 
 @Entity
-
+@Table(name = "cricketer")
 public class Cricketer implements Comparable<Cricketer> {
+
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "cricketer_id")
     private int cricketerId;
-    private int teamId;
+
+    // ✅ JPA relation to Team. This creates/uses the physical column "team_id".
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "team_id", nullable = false)
+    private Team team;
+
+    @Column(name = "cricketer_name")
     private String cricketerName;
+
     private int age;
     private String nationality;
     private int experience;
     private String role;
+
+    @Column(name = "total_runs")
     private int totalRuns;
+
+    @Column(name = "total_wickets")
     private int totalWickets;
-    public Cricketer() {
-    }
-    public Cricketer(int cricketerId, int teamId, String cricketerName, int age, String nationality, int experience,
-            String role, int totalRuns, int totalWickets) {
-        this.cricketerId = cricketerId;
-        this.teamId = teamId;
-        this.cricketerName = cricketerName;
-        this.age = age;
-        this.nationality = nationality;
-        this.experience = experience;
-        this.role = role;
-        this.totalRuns = totalRuns;
-        this.totalWickets = totalWickets;
-    }
-    public int getCricketerId() {
-        return cricketerId;
-    }
-    public void setCricketerId(int cricketerId) {
-        this.cricketerId = cricketerId;
-    }
+
+    public Cricketer() {}
+
+    // ----- getters/setters for other fields -----
+    public int getCricketerId() { return cricketerId; }
+    public void setCricketerId(int cricketerId) { this.cricketerId = cricketerId; }
+
+    public Team getTeam() { return team; }
+    public void setTeam(Team team) { this.team = team; }
+
+    public String getCricketerName() { return cricketerName; }
+    public void setCricketerName(String cricketerName) { this.cricketerName = cricketerName; }
+
+    public int getAge() { return age; }
+    public void setAge(int age) { this.age = age; }
+
+    public String getNationality() { return nationality; }
+    public void setNationality(String nationality) { this.nationality = nationality; }
+
+    public int getExperience() { return experience; }
+    public void setExperience(int experience) { this.experience = experience; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+
+    public int getTotalRuns() { return totalRuns; }
+    public void setTotalRuns(int totalRuns) { this.totalRuns = totalRuns; }
+
+    public int getTotalWickets() { return totalWickets; }
+    public void setTotalWickets(int totalWickets) { this.totalWickets = totalWickets; }
+
+    // ---------- BRIDGE for legacy code & JSON ----------
+    // These methods satisfy your DAO (which calls getTeamId()/setTeamId(int))
+    // and let tests send a flat "teamId" in JSON while you persist a relation.
+
+    @JsonProperty("teamId")
     public int getTeamId() {
-        return teamId;
+        return (team != null ? team.getTeamId() : 0);
     }
+
+    @JsonProperty("teamId")
     public void setTeamId(int teamId) {
-        this.teamId = teamId;
+        if (this.team == null) {
+            this.team = new Team();
+        }
+        this.team.setTeamId(teamId); // reference by id only
     }
-    public String getCricketerName() {
-        return cricketerName;
-    }
-    public void setCricketerName(String cricketerName) {
-        this.cricketerName = cricketerName;
-    }
-    public int getAge() {
-        return age;
-    }
-    public void setAge(int age) {
-        this.age = age;
-    }
-    public String getNationality() {
-        return nationality;
-    }
-    public void setNationality(String nationality) {
-        this.nationality = nationality;
-    }
-    public int getExperience() {
-        return experience;
-    }
-    public void setExperience(int experience) {
-        this.experience = experience;
-    }
-    public String getRole() {
-        return role;
-    }
-    public void setRole(String role) {
-        this.role = role;
-    }
-    public int getTotalRuns() {
-        return totalRuns;
-    }
-    public void setTotalRuns(int totalRuns) {
-        this.totalRuns = totalRuns;
-    }
-    public int getTotalWickets() {
-        return totalWickets;
-    }
-    public void setTotalWickets(int totalWickets) {
-        this.totalWickets = totalWickets;
-    }
+
     @Override
     public int compareTo(Cricketer o) {
-       return Integer.compare(this.experience, o.getExperience());
+        return Integer.compare(this.experience, o.getExperience());
     }
 }

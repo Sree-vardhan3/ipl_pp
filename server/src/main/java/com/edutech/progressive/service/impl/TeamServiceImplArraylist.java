@@ -3,9 +3,12 @@ package com.edutech.progressive.service.impl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import com.edutech.progressive.entity.Team;
 import com.edutech.progressive.service.TeamService;
-
+@Service
 public class TeamServiceImplArraylist implements TeamService  {
     List<Team> teams= new ArrayList<>();
     @Override

@@ -1,5 +1,74 @@
 package com.edutech.progressive.service.impl;
+ 
+import java.sql.SQLException;
+import java.util.Comparator;
+import java.util.List;
 
-public class CricketerServiceImplJpa  {
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+ 
+import com.edutech.progressive.entity.Cricketer;
+import com.edutech.progressive.repository.CricketerRepository;
+import com.edutech.progressive.service.CricketerService;
+@Service
+public class CricketerServiceImplJpa implements CricketerService {
+ 
+    private final CricketerRepository repo;
+    @Autowired
+    public CricketerServiceImplJpa(CricketerRepository repo) {
+        this.repo = repo;
+    }
+ 
+    @Override
+    public List<Cricketer> getAllCricketers() {
+        return repo.findAll();
+    }
+ 
+    @Override
+    public Integer addCricketer(Cricketer c) {
+        return repo.save(c).getCricketerId();
+    }
+ 
+    @Override
+    public List<Cricketer> getAllCricketersSortedByExperience() {
+        List<Cricketer> list = repo.findAll();
+        list.sort(Comparator.comparing(Cricketer::getExperience));
+        return list;
+    }
+ 
+    @Override
+    public void updateCricketer(Cricketer c) {
+        Cricketer old= repo.findById(c.getCricketerId()).orElseThrow();
+        old.setAge(c.getAge());
+        old.setCricketerName(c.getCricketerName());
+        old.setExperience(c.getExperience());
+        old.setNationality(c.getNationality());
+        old.setRole(c.getRole());
+        old.setTeamId(c.getTeamId());
+        old.setTotalRuns(c.getTotalRuns());
+        old.setTotalWickets(c.getTotalWickets());
+        repo.save(old);
+    }
+ 
 
+@Override
+public void deleteCricketer(int id) {
+    try {
+        repo.deleteById(id);
+    } catch (org.springframework.dao.EmptyResultDataAccessException ignored) {
+        // idempotent delete: treat as successful even if the id doesn't exist
+    }
+ 
+ 
+}
+ 
+    @Override
+    public Cricketer getCricketerById(int id) {
+        return repo.findByCricketerId(id);
+    }
+ 
+   @Override
+public List<Cricketer> getCricketersByTeam(int teamId) {
+    return repo.findByTeam_TeamId(teamId);
+}
 }

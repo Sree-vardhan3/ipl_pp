@@ -2,28 +2,46 @@ package com.edutech.progressive.service.impl;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-import com.edutech.progressive.entity.Team;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
-public class TeamServiceImplJpa {
-    List<Team> teams= new ArrayList<>();
+import com.edutech.progressive.entity.Team;
+import com.edutech.progressive.repository.TeamRepository;
+import com.edutech.progressive.service.TeamService;
+@Service
+public class TeamServiceImplJpa implements TeamService {
+    private TeamRepository teamRepository;
+    @Autowired
+    public TeamServiceImplJpa(TeamRepository teamRepository) {
+        this.teamRepository = teamRepository;
+    }
     public List<Team> getAllTeams() throws SQLException{
-        return teams;
+        return teamRepository.findAll();
     }
     public int addTeam(Team team) throws SQLException{
-        return -1;
+        return teamRepository.save(team).getTeamId();
     }
     public List<Team> getAllTeamsSortedByName() throws SQLException{
-        return new ArrayList<>();
+        List<Team> teams= teamRepository.findAll();
+        Collections.sort(teams);
+        return teams;
     }
     public Team getTeamById(int teamId) throws SQLException{
-        return null;
+        return teamRepository.findById(teamId).orElseThrow();
     }
     public void updateTeam(Team team) throws SQLException{
+        Team old= teamRepository.findById(team.getTeamId()).orElseThrow();
+        old.setEstablishmentYear(team.getEstablishmentYear());
+        old.setLocation(team.getLocation());
+        old.setOwnerName(team.getOwnerName());
+        old.setTeamName(team.getTeamName());
+        teamRepository.save(old);
 
     }
     public void deleteTeam (int teamId) throws SQLException{
-
+        teamRepository.deleteById(teamId);
     }
 }
