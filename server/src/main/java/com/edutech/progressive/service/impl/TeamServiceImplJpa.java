@@ -3,6 +3,7 @@ package com.edutech.progressive.service.impl;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,19 +27,19 @@ public class TeamServiceImplJpa implements TeamService {
     }
     public List<Team> getAllTeamsSortedByName() throws SQLException{
         List<Team> teams= teamRepository.findAll();
-        Collections.sort(teams);
+        teams.sort(Comparator.comparing(Team:: getTeamName));
         return teams;
     }
     public Team getTeamById(int teamId) throws SQLException{
-        return teamRepository.findById(teamId).orElseThrow();
+        return teamRepository.findByTeamId(teamId);
     }
     public void updateTeam(Team team) throws SQLException{
-        Team old= teamRepository.findById(team.getTeamId()).orElseThrow();
-        old.setEstablishmentYear(team.getEstablishmentYear());
-        old.setLocation(team.getLocation());
-        old.setOwnerName(team.getOwnerName());
-        old.setTeamName(team.getTeamName());
-        teamRepository.save(old);
+        // Team old= teamRepository.findById(team.getTeamId()).orElseThrow();
+        // old.setEstablishmentYear(team.getEstablishmentYear());
+        // old.setLocation(team.getLocation());
+        // old.setOwnerName(team.getOwnerName());
+        // old.setTeamName(team.getTeamName());
+        teamRepository.save(team);
 
     }
     public void deleteTeam (int teamId) throws SQLException{

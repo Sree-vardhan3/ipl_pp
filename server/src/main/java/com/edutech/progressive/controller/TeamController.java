@@ -40,7 +40,6 @@ public class TeamController {
     }
     @PostMapping
     public ResponseEntity<Integer> addTeam(@RequestBody Team team) throws SQLException {
-        team.setTeamId(2);
         int id = teamServiceJpa.addTeam(team);
         return ResponseEntity.status(HttpStatus.CREATED).body(id); // ✅ 201
     }
