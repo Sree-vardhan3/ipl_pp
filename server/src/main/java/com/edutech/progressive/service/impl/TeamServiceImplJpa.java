@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.edutech.progressive.entity.Team;
+import com.edutech.progressive.exception.TeamAlreadyExistsException;
+import com.edutech.progressive.exception.TeamDoesNotExistException;
 import com.edutech.progressive.repository.CricketerRepository;
 import com.edutech.progressive.repository.MatchRepository;
 import com.edutech.progressive.repository.TeamRepository;
@@ -28,7 +30,11 @@ public class TeamServiceImplJpa implements TeamService {
     public List<Team> getAllTeams() throws SQLException{
         return teamRepository.findAll();
     }
-    public int addTeam(Team team) throws SQLException{
+    public int addTeam(Team team) throws SQLException, TeamAlreadyExistsException{
+       Team t1=teamRepository.findByTeamName(team.getTeamName());
+        if(t1!=null){
+            throw new TeamAlreadyExistsException("Team with the name already exists!");
+        }
         return teamRepository.save(team).getTeamId();
     }
     public List<Team> getAllTeamsSortedByName() throws SQLException{
@@ -36,11 +42,18 @@ public class TeamServiceImplJpa implements TeamService {
         teams.sort(Comparator.comparing(Team:: getTeamName));
         return teams;
     }
-    public Team getTeamById(int teamId) throws SQLException{
-        return teamRepository.findByTeamId(teamId);
+    public Team getTeamById(int teamId) throws SQLException, TeamDoesNotExistException{
+        Team t1= teamRepository.findByTeamId(teamId);
+        if(t1==null){
+            throw new TeamDoesNotExistException("Team with given ID does not exist!");
+        }
+        return t1;
     }
-    public void updateTeam(Team team) throws SQLException{
-        Team old= teamRepository.findById(team.getTeamId()).orElseThrow();
+    public void updateTeam(Team team) throws SQLException, TeamDoesNotExistException, TeamAlreadyExistsException{
+        Team old= teamRepository.findById(team.getTeamId()).orElseThrow(()-> new TeamDoesNotExistException("Team with given ID Does not exist!"));
+         if(old.getTeamName().equals(teamRepository.findByTeamName(team.getTeamName()).getTeamName())){
+            throw new TeamAlreadyExistsException("Team with the name already exists!");
+        }
         old.setEstablishmentYear(team.getEstablishmentYear());
         old.setLocation(team.getLocation());
         old.setOwnerName(team.getOwnerName());

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.edutech.progressive.entity.Match;
+import com.edutech.progressive.exception.NoMatchesFoundException;
 import com.edutech.progressive.repository.MatchRepository;
 import com.edutech.progressive.service.MatchService;
 @Service
@@ -56,7 +57,10 @@ public class MatchServiceImplJpa implements MatchService {
       
     }
     @Override
-    public List<Match> getAllMatchesByStatus(String status) {
+    public List<Match> getAllMatchesByStatus(String status) throws NoMatchesFoundException {
+        if(matchRepository.findAllByStatus(status).isEmpty()){
+            throw new NoMatchesFoundException("Matches with the given status not found");
+        }
         return matchRepository.findAllByStatus(status);
     }
     

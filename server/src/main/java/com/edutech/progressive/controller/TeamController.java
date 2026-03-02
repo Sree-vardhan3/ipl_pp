@@ -1,5 +1,7 @@
 package com.edutech.progressive.controller;
 import com.edutech.progressive.entity.Team;
+import com.edutech.progressive.exception.TeamAlreadyExistsException;
+import com.edutech.progressive.exception.TeamDoesNotExistException;
 import com.edutech.progressive.service.TeamService;
 import com.edutech.progressive.service.impl.TeamServiceImplArraylist;
 import com.edutech.progressive.service.impl.TeamServiceImplJpa;
@@ -35,18 +37,36 @@ public class TeamController {
         return ResponseEntity.ok(teamServiceJpa.getAllTeams());
     }
     @GetMapping("/{teamId}")
-    public ResponseEntity<Team> getTeamById(@PathVariable int teamId) throws SQLException {
-        return ResponseEntity.ok(teamServiceJpa.getTeamById(teamId));
+    public ResponseEntity<?> getTeamById(@PathVariable int teamId) throws SQLException {
+        Team t1= new Team();
+        try {
+            t1= teamServiceJpa.getTeamById(teamId);
+        } 
+         catch (TeamDoesNotExistException e) {
+          return ResponseEntity.status(404).body(e.getMessage());
+        }
+        return ResponseEntity.ok(t1);
     }
     @PostMapping
-    public ResponseEntity<Integer> addTeam(@RequestBody Team team) throws SQLException {
-        int id = teamServiceJpa.addTeam(team);
+    public ResponseEntity<?> addTeam(@RequestBody Team team) throws SQLException {
+        int id=0;
+        try {
+            id = teamServiceJpa.addTeam(team);
+        } 
+         catch (TeamAlreadyExistsException e) {
+            return ResponseEntity.status(400).body(e.getMessage());
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(id); // ✅ 201
     }
     @PutMapping("/{teamId}")
-    public ResponseEntity<Void> updateTeam(@PathVariable int teamId, @RequestBody Team team) throws SQLException {
+    public ResponseEntity<?> updateTeam(@PathVariable int teamId, @RequestBody Team team) throws SQLException {
         team.setTeamId(teamId);
-        teamServiceJpa.updateTeam(team);
+            try {
+                teamServiceJpa.updateTeam(team);
+            } catch (TeamDoesNotExistException | TeamAlreadyExistsException e) {
+                return ResponseEntity.status(400).body(e.getMessage());
+            }
+       
         return ResponseEntity.ok().build(); // 200
     }
     @DeleteMapping("/{teamId}")

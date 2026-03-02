@@ -17,6 +17,7 @@ public interface CricketerRepository extends JpaRepository<Cricketer, Integer> {
         Cricketer findByCricketerId(int cricketerId);
         // List<Cricketer> findByTeamId(int teamId);
         List<Cricketer> findByTeam_TeamId(int teamId);
+        long countByTeam_TeamId(int teamId);
 
         @Transactional
         @Modifying

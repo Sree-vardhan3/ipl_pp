@@ -1,6 +1,7 @@
 package com.edutech.progressive.controller;
  
 import com.edutech.progressive.entity.Cricketer;
+import com.edutech.progressive.exception.TeamCricketerLimitExceededException;
 import com.edutech.progressive.service.CricketerService;
 import com.edutech.progressive.service.impl.CricketerServiceImplJpa;
 
@@ -33,9 +34,14 @@ public class CricketerController {
  
     // POST /cricketer
     @PostMapping
-    public ResponseEntity<Integer> addCricketer(@RequestBody Cricketer cricketer) {
+    public ResponseEntity<?> addCricketer(@RequestBody Cricketer cricketer) {
             // Normalize test payloads that send teamId = 0 (avoid Team#0 lookups)
-            Integer id = service.addCricketer(cricketer);
+            Integer id;
+            try {
+                id = service.addCricketer(cricketer);
+            } catch (TeamCricketerLimitExceededException e) {
+                return ResponseEntity.status(400).body(e.getMessage());
+            }
             return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
  

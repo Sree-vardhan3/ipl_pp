@@ -8,11 +8,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
  
 import com.edutech.progressive.entity.Cricketer;
+import com.edutech.progressive.entity.Team;
+import com.edutech.progressive.exception.TeamCricketerLimitExceededException;
 import com.edutech.progressive.repository.CricketerRepository;
+import com.edutech.progressive.repository.TeamRepository;
 import com.edutech.progressive.service.CricketerService;
 @Service
 public class CricketerServiceImplJpa implements CricketerService {
- 
+    @Autowired
+    private TeamRepository teamRepository;
     private final CricketerRepository repo;
     @Autowired
     public CricketerServiceImplJpa(CricketerRepository repo) {
@@ -25,7 +29,10 @@ public class CricketerServiceImplJpa implements CricketerService {
     }
  
     @Override
-    public Integer addCricketer(Cricketer c) {
+    public Integer addCricketer(Cricketer c) throws TeamCricketerLimitExceededException {
+        if(repo.countByTeam_TeamId(c.getTeamId())==11){
+            throw new TeamCricketerLimitExceededException("Team already has 11 players!");
+        }
         return repo.save(c).getCricketerId();
     }
  

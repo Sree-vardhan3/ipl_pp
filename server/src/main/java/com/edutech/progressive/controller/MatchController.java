@@ -1,6 +1,7 @@
 package com.edutech.progressive.controller;
 
 import com.edutech.progressive.entity.Match;
+import com.edutech.progressive.exception.NoMatchesFoundException;
 import com.edutech.progressive.service.impl.MatchServiceImplJpa;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +50,12 @@ public class MatchController {
         return ResponseEntity.noContent().build();
     }
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<Match>> getAllMatchesByStatus(@PathVariable String status) {
-        return ResponseEntity.ok(matchServiceImplJpa.getAllMatchesByStatus(status));
+    public ResponseEntity<?> getAllMatchesByStatus(@PathVariable String status) {
+        
+        try {
+            return ResponseEntity.ok(matchServiceImplJpa.getAllMatchesByStatus(status));
+        } catch (NoMatchesFoundException e) {
+           return ResponseEntity.status(404).body(e.getMessage());
+        }
     }
 }

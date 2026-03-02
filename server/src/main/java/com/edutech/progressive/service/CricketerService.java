@@ -1,7 +1,8 @@
 package com.edutech.progressive.service;
  
 import com.edutech.progressive.entity.Cricketer;
- 
+import com.edutech.progressive.exception.TeamCricketerLimitExceededException;
+
 import java.sql.SQLException;
 import java.util.List;
  
@@ -9,7 +10,7 @@ public interface CricketerService {
  
     List<Cricketer> getAllCricketers()throws SQLException;
  
-    Integer addCricketer(Cricketer cricketer)throws SQLException;
+    Integer addCricketer(Cricketer cricketer)throws SQLException, TeamCricketerLimitExceededException;
  
     List<Cricketer> getAllCricketersSortedByExperience()throws SQLException;
  

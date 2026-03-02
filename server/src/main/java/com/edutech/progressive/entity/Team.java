@@ -1,8 +1,12 @@
 package com.edutech.progressive.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 @Entity
@@ -15,6 +19,8 @@ public class Team implements Comparable<Team> {
     private String location;
     private String ownerName;
     private int establishmentYear;
+    // @OneToMany(mappedBy = "team")
+    // private List<Cricketer> players;
     public Team() {
     }
     public Team(int teamId, String teamName, String location, String ownerName, int establishmentYear) {
@@ -24,6 +30,7 @@ public class Team implements Comparable<Team> {
         this.ownerName = ownerName;
         this.establishmentYear = establishmentYear;
     }
+    
     public int getTeamId() {
         return teamId;
     }
@@ -58,4 +65,13 @@ public class Team implements Comparable<Team> {
     public int compareTo(Team o) {
        return this.teamName.compareTo(o.getTeamName());
     }
+    // public List<Cricketer> getPlayers() {
+    //     return players;
+    // }
+    // public void setPlayers(List<Cricketer> players) {
+    //     this.players = players;
+    // }
+    // public void addCricketer(Cricketer c){
+    //     players.add(c);
+    // }
 }
