@@ -12,11 +12,14 @@ import com.edutech.progressive.entity.Team;
 import com.edutech.progressive.exception.TeamCricketerLimitExceededException;
 import com.edutech.progressive.repository.CricketerRepository;
 import com.edutech.progressive.repository.TeamRepository;
+import com.edutech.progressive.repository.VoteRepository;
 import com.edutech.progressive.service.CricketerService;
 @Service
 public class CricketerServiceImplJpa implements CricketerService {
     @Autowired
     private TeamRepository teamRepository;
+    @Autowired
+    private VoteRepository voteRepository;
     private final CricketerRepository repo;
     @Autowired
     public CricketerServiceImplJpa(CricketerRepository repo) {
@@ -60,13 +63,8 @@ public class CricketerServiceImplJpa implements CricketerService {
 
 @Override
 public void deleteCricketer(int id) {
-    try {
+    voteRepository.deletByCricketerId(id);
         repo.deleteById(id);
-    } catch (org.springframework.dao.EmptyResultDataAccessException ignored) {
-        // idempotent delete: treat as successful even if the id doesn't exist
-    }
- 
- 
 }
  
     @Override

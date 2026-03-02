@@ -13,7 +13,7 @@ public class Cricketer implements Comparable<Cricketer> {
     private int cricketerId;
 
     // ✅ JPA relation to Team. This creates/uses the physical column "team_id".
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "team_id", nullable = false)
     private Team team;
 
