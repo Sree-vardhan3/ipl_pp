@@ -4,40 +4,61 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.edutech.progressive.entity.Match;
+import com.edutech.progressive.repository.MatchRepository;
 import com.edutech.progressive.service.MatchService;
 @Service
 public class MatchServiceImplJpa implements MatchService {
+    private MatchRepository matchRepository;
+    
+    @Autowired
+    public MatchServiceImplJpa(MatchRepository matchRepository) {
+        this.matchRepository = matchRepository;
+    }
 
     @Override
     public List<Match> getAllMatches() throws SQLException {
-        return new ArrayList<>();
+       return matchRepository.findAll();
     }
 
     @Override
     public Match getMatchById(int matchId) throws SQLException {
-      return null;
+        return matchRepository.findByMatchId(matchId);
     }
 
     @Override
     public Integer addMatch(Match match) throws SQLException {
-       return -1;
+        return matchRepository.save(match).getMatchId();
     }
 
     @Override
     public void updateMatch(Match match) throws SQLException {
-     
+        Match old= matchRepository.findByMatchId(match.getMatchId());
+        old.setMatchDate(match.getMatchDate());
+        old.setFirstTeam(match.getFirstTeam());
+        // old.setFirstTeamId(match.getFirstTeamId());
+        old.setMatchDate(match.getMatchDate());
+        old.setResult(match.getResult());
+        // old.setSecondTeamId(match.getSecondTeamId());
+        old.setSecondTeam(match.getSecondTeam());
+        old.setStatus(match.getStatus());
+        old.setVenue(match.getVenue());
+        old.setWinnerTeamId(match.getWinnerTeamId());
+        matchRepository.save(old);
     }
 
     @Override
     public void deleteMatch(int matchId) throws SQLException {
+        matchRepository.deleteById(matchId);
       
     }
     @Override
     public List<Match> getAllMatchesByStatus(String status) {
-        return new ArrayList<>();
+        return matchRepository.findAllByStatus(status);
     }
+    
 
 }

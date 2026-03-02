@@ -10,10 +10,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.edutech.progressive.entity.Team;
+import com.edutech.progressive.repository.CricketerRepository;
+import com.edutech.progressive.repository.MatchRepository;
 import com.edutech.progressive.repository.TeamRepository;
 import com.edutech.progressive.service.TeamService;
 @Service
 public class TeamServiceImplJpa implements TeamService {
+    @Autowired
+    private MatchRepository matchRepo;
+    @Autowired
+    private CricketerRepository cricketerRepository;
     private TeamRepository teamRepository;
     @Autowired
     public TeamServiceImplJpa(TeamRepository teamRepository) {
@@ -34,15 +40,17 @@ public class TeamServiceImplJpa implements TeamService {
         return teamRepository.findByTeamId(teamId);
     }
     public void updateTeam(Team team) throws SQLException{
-        // Team old= teamRepository.findById(team.getTeamId()).orElseThrow();
-        // old.setEstablishmentYear(team.getEstablishmentYear());
-        // old.setLocation(team.getLocation());
-        // old.setOwnerName(team.getOwnerName());
-        // old.setTeamName(team.getTeamName());
+        Team old= teamRepository.findById(team.getTeamId()).orElseThrow();
+        old.setEstablishmentYear(team.getEstablishmentYear());
+        old.setLocation(team.getLocation());
+        old.setOwnerName(team.getOwnerName());
+        old.setTeamName(team.getTeamName());
         teamRepository.save(team);
 
     }
     public void deleteTeam (int teamId) throws SQLException{
+        matchRepo.deleteByTeamId(teamId);
+        cricketerRepository.deleteById(teamId);
         teamRepository.deleteById(teamId);
     }
 }

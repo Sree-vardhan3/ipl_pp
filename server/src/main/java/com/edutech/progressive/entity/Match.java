@@ -2,9 +2,13 @@ package com.edutech.progressive.entity;
 
 import java.util.Date;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
@@ -14,45 +18,66 @@ import javax.persistence.TemporalType;
 public class Match {
     @Id
     @GeneratedValue
-    private int matchid;
-    private int firstTeamId;
-    private int secondTeamId;
+    private int matchId;
+    // private int firstTeamId;
+    // private int secondTeamId;
     @Temporal(TemporalType.DATE)
     private Date matchDate;
     private String venue;
     private String result;
     private String status;
     private int winnerTeamId;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "firstTeam_Id", referencedColumnName = "teamId")
+    private Team firstTeam;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name="secondTeam_Id",referencedColumnName = "teamId")
+    private Team secondTeam;
     public Match() {
     }
-    public Match(int matchid, int firstTeamId, int secondTeamId, Date matchDate, String venue, String result,
-            String status, int winnerTeamId) {
-        this.matchid = matchid;
-        this.firstTeamId = firstTeamId;
-        this.secondTeamId = secondTeamId;
+    public Match(Date matchDate, String venue, String result, String status, int winnerTeamId, Team firstTeam,
+            Team secondTeam) {
         this.matchDate = matchDate;
         this.venue = venue;
         this.result = result;
         this.status = status;
         this.winnerTeamId = winnerTeamId;
+        this.firstTeam = firstTeam;
+        this.secondTeam = secondTeam;
     }
-    public int getMatchid() {
-        return matchid;
+    
+    public Team getFirstTeam() {
+        return firstTeam;
     }
-    public void setMatchId(int matchid) {
-        this.matchid = matchid;
+    public void setFirstTeam(Team firstTeam) {
+        this.firstTeam = firstTeam;
+    }
+    public Team getSecondTeam() {
+        return secondTeam;
+    }
+    public void setSecondTeam(Team secondTeam) {
+        this.secondTeam = secondTeam;
+    }
+    public int getMatchId() {
+        return matchId;
+    }
+    public void setMatchId(int matchId) {
+        this.matchId = matchId;
     }
     public int getFirstTeamId() {
-        return firstTeamId;
+        return firstTeam.getTeamId();
     }
     public void setFirstTeamId(int firstTeamId) {
-        this.firstTeamId = firstTeamId;
+        // this.firstTeamId = firstTeamId;
+        firstTeam.setTeamId(firstTeamId);
     }
     public int getSecondTeamId() {
-        return secondTeamId;
+        return secondTeam.getTeamId();
     }
     public void setSecondTeamId(int secondTeamId) {
-        this.secondTeamId = secondTeamId;
+        // this.secondTeamId = secondTeamId;
+        secondTeam.setTeamId(secondTeamId);
     }
     public Date getMatchDate() {
         return matchDate;
