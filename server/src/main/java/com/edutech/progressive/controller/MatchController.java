@@ -42,7 +42,7 @@ public class MatchController {
     public ResponseEntity<Void> updateMatch(@PathVariable int matchId, @RequestBody Match match) throws SQLException {
         match.setMatchId(matchId);
         matchServiceImplJpa.updateMatch(match);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().build();
     }
     @DeleteMapping("/{matchId}")
     public ResponseEntity<Void> deleteMatch(@PathVariable int matchId) throws SQLException {

@@ -68,8 +68,9 @@ public class TeamServiceImplJpa implements TeamService {
 
     }
     public void deleteTeam (int teamId) throws SQLException{
-        matchRepo.deleteByTeamId(teamId);
-        cricketerRepository.deleteById(teamId);
+        matchRepo.deleteByFirstTeamId(teamId);
+        matchRepo.deleteBySecondTeamId(teamId);
+        cricketerRepository.deleteByTeamId(teamId);
         voteRepository.deleteByTeamId(teamId);
         ticketBookingRepository.deleteByTeamId(teamId);
         teamRepository.deleteById(teamId);

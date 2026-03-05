@@ -16,8 +16,13 @@ public interface TicketBookingRepository extends JpaRepository<TicketBooking,Int
     List<TicketBooking> findByEmail(String email);
     @Transactional
     @Modifying
-    @Query("delete from TicketBooking t where t.match.firstTeam.teamId=:teamId or t.match.secondTeam.teamId=:teamId")
+    @Query("DELETE FROM TicketBooking t " +
+       "WHERE t.match.id IN (" +
+       "  SELECT m.id FROM Match m " +
+       "  WHERE m.firstTeam.teamId = :teamId OR m.secondTeam.teamId = :teamId" +
+       ")")
     void deleteByTeamId(@Param("teamId") int teamId);
+    
     @Transactional
     @Modifying
     @Query("delete from TicketBooking t where t.match.matchId=:matchId")

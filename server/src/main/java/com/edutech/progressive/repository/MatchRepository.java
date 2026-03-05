@@ -19,8 +19,12 @@ public interface MatchRepository extends JpaRepository<Match,Integer> {
     List<Match> findAll();
     @EntityGraph(attributePaths = {"firstTeam", "secondTeam"})
     List<Match> findAllByStatus(String status);
-    @Transactional
-    @Modifying
-   @Query("DELETE FROM Match m WHERE m.firstTeam.teamId = :teamId OR m.secondTeam.teamId = :teamId")
-   void deleteByTeamId(@Param("teamId") int teamId);
+   @Transactional
+@Modifying
+@Query("DELETE FROM Match m WHERE m.firstTeam.teamId IN (SELECT t.teamId FROM Team t WHERE t.teamId = :teamId)")
+void deleteByFirstTeamId(@Param("teamId") int teamId);
+@Transactional
+@Modifying
+@Query("DELETE FROM Match m WHERE m.secondTeam.teamId IN (SELECT t.teamId FROM Team t WHERE t.teamId = :teamId)")
+void deleteBySecondTeamId(@Param("teamId") int teamId);
 }
