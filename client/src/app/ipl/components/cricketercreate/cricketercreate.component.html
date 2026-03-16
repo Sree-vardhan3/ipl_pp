@@ -1,62 +1,112 @@
-<div class="cricketer-form-container">
-    <h2>Create Cricketer</h2>
-    
-    <form [formGroup]="cricketerForm" (ngSubmit)="onSubmit()">
-      <div>
-        <label for="cricketerId">Cricketer ID</label>
-        <input id="cricketerId" formControlName="cricketerId" type="number" placeholder="Enter Cricketer ID">
+
+<form [formGroup]="cricketerForm" (ngSubmit)="onSubmit()" novalidate class="form">
+  <h2 class="form__title">Create Cricketer</h2>
+
+  <div class="form__grid">
+    <div class="form__field">
+      <label for="cricketerId">Cricketer ID</label>
+      <input id="cricketerId" type="text" formControlName="cricketerId" />
+      <div class="form__errors" *ngIf="f.cricketerId.touched && f.cricketerId.invalid">
+        <small *ngIf="f.cricketerId.errors?.['required']">Required.</small>
       </div>
-      
-      <div>
-        <label for="teamId">Team ID</label>
-        <input id="teamId" formControlName="teamId" type="number" placeholder="Enter Team ID">
-      </div>
-  
-      <div>
-        <label for="cricketerName">Cricketer Name</label>
-        <input id="cricketerName" formControlName="cricketerName" type="text" placeholder="Enter Cricketer Name">
-      </div>
-      
-      <div>
-        <label for="age">Age</label>
-        <input id="age" formControlName="age" type="number" placeholder="Enter Age">
-      </div>
-  
-      <div>
-        <label for="nationality">Nationality</label>
-        <input id="nationality" formControlName="nationality" type="text" placeholder="Enter Nationality">
-      </div>
-  
-      <div>
-        <label for="experience">Experience</label>
-        <input id="experience" formControlName="experience" type="number" placeholder="Enter Experience">
-      </div>
-  
-      <div>
-        <label for="role">Role</label>
-        <input id="role" formControlName="role" type="text" placeholder="Enter Role">
-      </div>
-  
-      <div>
-        <label for="totalRuns">Total Runs</label>
-        <input id="totalRuns" formControlName="totalRuns" type="number" placeholder="Enter Total Runs">
-      </div>
-  
-      <div>
-        <label for="totalWickets">Total Wickets</label>
-        <input id="totalWickets" formControlName="totalWickets" type="number" placeholder="Enter Total Wickets">
-      </div>
-  
-      <button type="submit">Create Cricketer</button>
-      <button type="button" (click)="resetForm()">Reset</button>
-    </form>
-  
-    <div *ngIf="successMessage" class="success">
-        <p>{{ successMessage }}</p>
     </div>
-    
-    <div *ngIf="errorMessage" class="error">
-        <p>{{ errorMessage }}</p>
+
+    <div class="form__field">
+      <label for="teamId">Team ID</label>
+      <input id="teamId" type="text" formControlName="teamId" />
+      <div class="form__errors" *ngIf="f.teamId.touched && f.teamId.invalid">
+        <small *ngIf="f.teamId.errors?.['required']">Required.</small>
+      </div>
+    </div>
+
+    <div class="form__field">
+      <label for="cricketerName">Cricketer Name</label>
+      <input id="cricketerName" type="text" formControlName="cricketerName" />
+      <div class="form__errors" *ngIf="f.cricketerName.touched && f.cricketerName.invalid">
+        <small *ngIf="f.cricketerName.errors?.['required']">Required.</small>
+        <small *ngIf="f.cricketerName.errors?.['pattern']">Only letters and spaces allowed.</small>
+        <small *ngIf="f.cricketerName.errors?.['minlength']">Minimum 2 characters.</small>
+        <small *ngIf="f.cricketerName.errors?.['maxlength']">Maximum 60 characters.</small>
+      </div>
+    </div>
+
+    <div class="form__field">
+      <label for="age">Age</label>
+      <input id="age" type="number" formControlName="age" />
+      <div class="form__errors" *ngIf="f.age.touched && f.age.invalid">
+        <small *ngIf="f.age.errors?.['required']">Required.</small>
+        <small *ngIf="f.age.errors?.['min']">Minimum 16.</small>
+        <small *ngIf="f.age.errors?.['max']">Maximum 60.</small>
+      </div>
+    </div>
+
+    <div class="form__field">
+      <label for="nationality">Nationality</label>
+      <input id="nationality" type="text" formControlName="nationality" />
+      <div class="form__errors" *ngIf="f.nationality.touched && f.nationality.invalid">
+        <small *ngIf="f.nationality.errors?.['required']">Required.</small>
+        <small *ngIf="f.nationality.errors?.['pattern']">Only letters and spaces allowed.</small>
+        <small *ngIf="f.nationality.errors?.['maxlength']">Maximum 40 characters.</small>
+      </div>
+    </div>
+
+    <div class="form__field">
+      <label for="experience">Experience (years)</label>
+      <input id="experience" type="number" formControlName="experience" />
+      <div class="form__errors" *ngIf="f.experience.touched && f.experience.invalid">
+        <small *ngIf="f.experience.errors?.['required']">Required.</small>
+        <small *ngIf="f.experience.errors?.['min']">Cannot be negative.</small>
+        <small *ngIf="f.experience.errors?.['max']">Too large.</small>
+      </div>
+    </div>
+
+    <div class="form__field">
+      <label for="role">Role</label>
+      <select id="role" formControlName="role">
+        <option value="" disabled>Select role</option>
+        <option>Batter</option>
+        <option>Bowler</option>
+        <option>All-rounder</option>
+        <option>Wicket-keeper</option>
+      </select>
+      <div class="form__errors" *ngIf="f.role.touched && f.role.invalid">
+        <small *ngIf="f.role.errors?.['required']">Role is required.</small>
+      </div>
+    </div>
+
+    <div class="form__field">
+      <label for="totalRuns">Total Runs</label>
+      <input id="totalRuns" type="number" formControlName="totalRuns" />
+      <div class="form__errors" *ngIf="f.totalRuns.touched && f.totalRuns.invalid">
+        <small *ngIf="f.totalRuns.errors?.['required']">Required.</small>
+        <small *ngIf="f.totalRuns.errors?.['min']">Cannot be negative.</small>
+      </div>
+    </div>
+
+    <div class="form__field">
+      <label for="totalWickets">Total Wickets</label>
+      <input id="totalWickets" type="number" formControlName="totalWickets" />
+      <div class="form__errors" *ngIf="f.totalWickets.touched && f.totalWickets.invalid">
+        <small *ngIf="f.totalWickets.errors?.['required']">Required.</small>
+        <small *ngIf="f.totalWickets.errors?.['min']">Cannot be negative.</small>
+      </div>
+    </div>
+
+    <div class="form__field">
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email" />
+      <div class="form__errors" *ngIf="f.email.touched && f.email.invalid">
+        <small *ngIf="f.email.errors?.['required']">Required.</small>
+        <small *ngIf="f.email.errors?.['email']">Enter a valid email.</small>
+      </div>
     </div>
   </div>
-  
+
+  <div class="form__actions">
+    <button type="submit" class="btn btn--primary">Create</button>
+    <button type="button" class="btn" (click)="resetForm()">Reset</button>
+  </div>
+
+  <p class="msg msg--success" *ngIf="successMessage">{{ successMessage }}</p>
+  <p class="msg msg--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+</form>

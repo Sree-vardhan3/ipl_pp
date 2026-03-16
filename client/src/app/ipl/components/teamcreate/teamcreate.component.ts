@@ -1,50 +1,88 @@
-import { Component, OnInit } from '@angular/core';
+
+import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Team } from '../../types/Team';
 
 @Component({
-  selector: 'app-teamcreate',
+  selector: 'app-team-create',
   templateUrl: './teamcreate.component.html',
-  styleUrls: ['./teamcreate.component.scss']
+  styleUrls: ['./teamcreate.component.scss'],
 })
-export class TeamCreateComponent implements OnInit {
-  teamForm!: FormGroup;
-  successMessage: string | null = null;
-  errorMessage: string | null = null;
+export class TeamCreateComponent {
+  teamForm: FormGroup;
+  successMessage = '';
+  errorMessage = '';
 
-  constructor(private formBuilder: FormBuilder) {}
-
-  ngOnInit(): void {
-    this.teamForm = this.formBuilder.group({
-      teamId: [null, [Validators.required, Validators.min(1)]],
-      teamName: ['', [Validators.required, Validators.minLength(2)]],
-      location: ['', [Validators.required]],
-      ownerName: ['', [Validators.required, Validators.minLength(2)]],
-      establishmentYear: [null, [Validators.required]]
+  constructor(private fb: FormBuilder) {
+    this.teamForm = this.fb.group({
+      teamId: ['', [Validators.required]],
+      teamName: [
+        '',
+        [
+          Validators.required,
+          // No special characters allowed (spaces allowed)
+          Validators.pattern(/^[A-Za-z0-9 ]+$/),
+          Validators.minLength(2),
+          Validators.maxLength(40),
+        ],
+      ],
+      ownerName: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(/^[A-Za-z ]+$/),
+          Validators.minLength(2),
+          Validators.maxLength(60),
+        ],
+      ],
+      homeGround: ['', [Validators.required, Validators.maxLength(60)]],
+      coach: ['', [Validators.required, Validators.maxLength(60)]],
+      championships: [
+        0,
+        [Validators.required, Validators.min(0), Validators.max(100)],
+      ],
+      establishedYear: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(/^(18|19|20)\d{2}$/), // simple year check
+        ],
+      ],
     });
   }
 
-  // Handle form submission and set messages accordingly
-  onSubmit(): void {
-    if (this.teamForm.valid) {
-      this.successMessage = 'Team has been successfully created!';
-      this.errorMessage = null;
-      console.log('Team Created: ', this.teamForm.value);
-      this.resetForm();  // Optional, if you want to clear the form after submission
-    } else {
-      this.errorMessage = 'Please fill out all required fields correctly.';
-      this.successMessage = null;
-    }
+  get f() {
+    return this.teamForm.controls;
   }
 
-  // Reset form data
+  onSubmit(): void {
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    if (this.teamForm.invalid) {
+      this.teamForm.markAllAsTouched();
+      return;
+    }
+
+    const { teamName } = this.teamForm.value;
+
+    if (this.simulateBackendError(teamName)) {
+      this.errorMessage = 'Team creation failed: team name already exists (simulated).';
+      return;
+    }
+
+    console.log('Team payload:', this.teamForm.value);
+    this.successMessage = 'Team created successfully.';
+    this.resetForm();
+  }
+
+  simulateBackendError(teamName: string): boolean {
+    // Reject if teamName equals 'Invalid@Team' or 'Existing Team'
+    return /[^A-Za-z0-9 ]/.test(teamName || '') || (teamName || '').toLowerCase() === 'existing team';
+  }
+
   resetForm(): void {
     this.teamForm.reset({
-      teamId: null,
-      teamName: '',
-      location: '',
-      ownerName: '',
-      establishmentYear: new Date().getFullYear()
+      championships: 0,
     });
   }
 }
