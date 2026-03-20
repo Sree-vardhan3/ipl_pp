@@ -12,7 +12,6 @@ public class Cricketer implements Comparable<Cricketer> {
     @Column(name = "cricketer_id")
     private int cricketerId;
 
-    // ✅ JPA relation to Team. This creates/uses the physical column "team_id".
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "team_id", nullable = false)
     private Team team;
@@ -60,11 +59,6 @@ public class Cricketer implements Comparable<Cricketer> {
 
     public int getTotalWickets() { return totalWickets; }
     public void setTotalWickets(int totalWickets) { this.totalWickets = totalWickets; }
-
-    // ---------- BRIDGE for legacy code & JSON ----------
-    // These methods satisfy your DAO (which calls getTeamId()/setTeamId(int))
-    // and let tests send a flat "teamId" in JSON while you persist a relation.
-
     @JsonProperty("teamId")
     public int getTeamId() {
         return (team != null ? team.getTeamId() : 0);

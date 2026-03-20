@@ -63,7 +63,7 @@ public class CricketerServiceImplJpa implements CricketerService {
 
 @Override
 public void deleteCricketer(int id) {
-    voteRepository.deletByCricketerId(id);
+    voteRepository.deleteByCricketerId(id);
         repo.deleteById(id);
 }
  
