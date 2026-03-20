@@ -1,88 +1,93 @@
-
-import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { catchError, throwError } from 'rxjs';
+import { IplService } from '../../services/ipl.service';
+import { Team } from '../../types/Team';
 
 @Component({
-  selector: 'app-team-create',
+  selector: 'app-teamcreate',
   templateUrl: './teamcreate.component.html',
-  styleUrls: ['./teamcreate.component.scss'],
+  styleUrls: ['./teamcreate.component.scss']
 })
-export class TeamCreateComponent {
-  teamForm: FormGroup;
-  successMessage = '';
-  errorMessage = '';
+export class TeamCreateComponent implements OnInit {
+  teamForm!: FormGroup;
+  successMessage: string | null = null;
+  errorMessage: string | null = null;
+  currentYear: number = new Date().getFullYear();
+  team: Team | null = null;
 
-  constructor(private fb: FormBuilder) {
-    this.teamForm = this.fb.group({
-      teamId: ['', [Validators.required]],
-      teamName: [
-        '',
-        [
-          Validators.required,
-          // No special characters allowed (spaces allowed)
-          Validators.pattern(/^[A-Za-z0-9 ]+$/),
-          Validators.minLength(2),
-          Validators.maxLength(40),
-        ],
-      ],
-      ownerName: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^[A-Za-z ]+$/),
-          Validators.minLength(2),
-          Validators.maxLength(60),
-        ],
-      ],
-      homeGround: ['', [Validators.required, Validators.maxLength(60)]],
-      coach: ['', [Validators.required, Validators.maxLength(60)]],
-      championships: [
-        0,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      establishedYear: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^(18|19|20)\d{2}$/), // simple year check
-        ],
-      ],
+  constructor(
+    private formBuilder: FormBuilder,
+    private iplService: IplService
+  ) {}
+
+  ngOnInit(): void {
+    this.initializeForm();
+  }
+
+  // Initialize form with validation rules
+  private initializeForm(): void {
+    this.teamForm = this.formBuilder.group({
+      teamName: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9 ]+$/)]], // No special characters
+      location: ['', [Validators.required]],
+      ownerName: ['', [Validators.required, Validators.minLength(2)]],
+      establishmentYear: [
+        null,
+        [Validators.required, Validators.min(1900), Validators.max(this.currentYear)]
+      ]
     });
   }
 
-  get f() {
-    return this.teamForm.controls;
-  }
-
+  // Form submission handler
   onSubmit(): void {
-    this.successMessage = '';
-    this.errorMessage = '';
-
-    if (this.teamForm.invalid) {
-      this.teamForm.markAllAsTouched();
-      return;
+    if (this.teamForm.valid) {
+      this.addTeam();
+    } else {
+      this.errorMessage = 'Please fill out all required fields correctly.';
+      this.successMessage = null;
     }
-
-    const { teamName } = this.teamForm.value;
-
-    if (this.simulateBackendError(teamName)) {
-      this.errorMessage = 'Team creation failed: team name already exists (simulated).';
-      return;
-    }
-
-    console.log('Team payload:', this.teamForm.value);
-    this.successMessage = 'Team created successfully.';
-    this.resetForm();
   }
 
-  simulateBackendError(teamName: string): boolean {
-    // Reject if teamName equals 'Invalid@Team' or 'Existing Team'
-    return /[^A-Za-z0-9 ]/.test(teamName || '') || (teamName || '').toLowerCase() === 'existing team';
+  // Method to call backend service and handle the response
+  private addTeam(): void {
+    this.iplService.addTeam(this.teamForm.value).subscribe(
+      (response: Team) => {
+        // Ensure that we are treating the response correctly as a Team
+        this.team = response;  // This should be of type Team
+        this.successMessage = 'Team created successfully!';
+        this.errorMessage = null;
+        console.log('Team Created: ', this.team);
+        this.resetForm();
+      },
+      (error: HttpErrorResponse) => {
+        this.handleError(error);
+      }
+    );
   }
 
+  // Reset the form after successful submission
   resetForm(): void {
     this.teamForm.reset({
-      championships: 0,
+      teamId: null,
+      teamName: '',
+      location: '',
+      ownerName: '',
+      establishmentYear: this.currentYear
     });
+  }
+
+  // Error handling method
+  private handleError(error: HttpErrorResponse): void {
+    if (error.error instanceof ErrorEvent) {
+      this.errorMessage = `Client-side error: ${error.error.message}`;
+    } else {
+      this.errorMessage = `Server-side error: ${error.status} ${error.message}`;
+      if (error.status === 400) {
+        this.errorMessage = 'Bad request. Please check your input.';
+      }
+    }
+    this.successMessage = null;
+    console.error('An error occurred:', this.errorMessage);
   }
 }

@@ -1,80 +1,58 @@
-<form [formGroup]="teamForm" (ngSubmit)="onSubmit()" novalidate class="form">
-  <h2 class="form__title">Create Team</h2>
-
-  <div class="form__grid">
-    <div class="form__field">
-      <label for="teamId">Team ID</label>
-      <input id="teamId" type="text" formControlName="teamId" />
-      <div class="form__errors" *ngIf="f.teamId.touched && f.teamId.invalid">
-        <small *ngIf="f.teamId.errors?.['required']">Team ID is required.</small>
+<div class="team-form-container">
+  <h2>Create Team</h2>
+  <form [formGroup]="teamForm" (ngSubmit)="onSubmit()">
+    
+    <!-- Team Name Field -->
+    <div>
+      <label for="teamName">Team Name:</label>
+      <input id="teamName" formControlName="teamName" type="text" placeholder="Enter Team Name" />
+      <div *ngIf="teamForm.get('teamName')?.invalid && teamForm.get('teamName')?.touched" class="error">
+        <small *ngIf="teamForm.get('teamName')?.hasError('required')">Team Name is required.</small>
+        <small *ngIf="teamForm.get('teamName')?.hasError('pattern')">Team Name must not contain special characters.</small>
       </div>
     </div>
 
-    <div class="form__field">
-      <label for="teamName">Team Name</label>
-      <input id="teamName" type="text" formControlName="teamName" />
-      <div class="form__errors" *ngIf="f.teamName.touched && f.teamName.invalid">
-        <small *ngIf="f.teamName.errors?.['required']">Team Name is required.</small>
-        <small *ngIf="f.teamName.errors?.['pattern']">No special characters allowed.</small>
-        <small *ngIf="f.teamName.errors?.['minlength']">Minimum 2 characters.</small>
-        <small *ngIf="f.teamName.errors?.['maxlength']">Maximum 40 characters.</small>
+    <!-- Location Field -->
+    <div>
+      <label for="location">Location:</label>
+      <input id="location" formControlName="location" type="text" placeholder="Enter Location" />
+      <div *ngIf="teamForm.get('location')?.invalid && teamForm.get('location')?.touched" class="error">
+        <small *ngIf="teamForm.get('location')?.hasError('required')">Location is required.</small>
       </div>
     </div>
 
-    <div class="form__field">
-      <label for="ownerName">Owner Name</label>
-      <input id="ownerName" type="text" formControlName="ownerName" />
-      <div class="form__errors" *ngIf="f.ownerName.touched && f.ownerName.invalid">
-        <small *ngIf="f.ownerName.errors?.['required']">Owner Name is required.</small>
-        <small *ngIf="f.ownerName.errors?.['pattern']">Only alphabets and spaces allowed.</small>
-        <small *ngIf="f.ownerName.errors?.['minlength']">Minimum 2 characters.</small>
-        <small *ngIf="f.ownerName.errors?.['maxlength']">Maximum 60 characters.</small>
+    <!-- Owner Name Field -->
+    <div>
+      <label for="ownerName">Owner Name:</label>
+      <input id="ownerName" formControlName="ownerName" type="text" placeholder="Enter Owner Name" />
+      <div *ngIf="teamForm.get('ownerName')?.invalid && teamForm.get('ownerName')?.touched" class="error">
+        <small *ngIf="teamForm.get('ownerName')?.hasError('required')">Owner Name is required.</small>
+        <small *ngIf="teamForm.get('ownerName')?.hasError('minlength')">Owner Name must be at least 2 characters long.</small>
       </div>
     </div>
 
-    <div class="form__field">
-      <label for="homeGround">Home Ground</label>
-      <input id="homeGround" type="text" formControlName="homeGround" />
-      <div class="form__errors" *ngIf="f.homeGround.touched && f.homeGround.invalid">
-        <small *ngIf="f.homeGround.errors?.['required']">Home Ground is required.</small>
-        <small *ngIf="f.homeGround.errors?.['maxlength']">Maximum 60 characters.</small>
+    <!-- Establishment Year Field -->
+    <div>
+      <label for="establishmentYear">Establishment Year:</label>
+      <input id="establishmentYear" formControlName="establishmentYear" type="number" placeholder="Enter Establishment Year" />
+      <div *ngIf="teamForm.get('establishmentYear')?.invalid && teamForm.get('establishmentYear')?.touched" class="error">
+        <small *ngIf="teamForm.get('establishmentYear')?.hasError('required')">Establishment Year is required.</small>
+        <small *ngIf="teamForm.get('establishmentYear')?.hasError('min')">Establishment Year must be at least 1900.</small>
+        <small *ngIf="teamForm.get('establishmentYear')?.hasError('max')">Establishment Year cannot be later than {{ currentYear }}.</small>
       </div>
     </div>
 
-    <div class="form__field">
-      <label for="coach">Coach</label>
-      <input id="coach" type="text" formControlName="coach" />
-      <div class="form__errors" *ngIf="f.coach.touched && f.coach.invalid">
-        <small *ngIf="f.coach.errors?.['required']">Coach is required.</small>
-        <small *ngIf="f.coach.errors?.['maxlength']">Maximum 60 characters.</small>
-      </div>
-    </div>
+    <!-- Submit and Reset Buttons -->
+    <button type="submit" [disabled]="teamForm.invalid">Create Team</button>
+    <a routerLink="/ipl" class="task-list" class="task-list">Dashboard</a>
+  </form>
 
-    <div class="form__field">
-      <label for="championships">Championships</label>
-      <input id="championships" type="number" formControlName="championships" />
-      <div class="form__errors" *ngIf="f.championships.touched && f.championships.invalid">
-        <small *ngIf="f.championships.errors?.['required']">Required.</small>
-        <small *ngIf="f.championships.errors?.['min']">Cannot be negative.</small>
-        <small *ngIf="f.championships.errors?.['max']">Too large.</small>
-      </div>
-    </div>
-
-    <div class="form__field">
-      <label for="establishedYear">Established Year</label>
-      <input id="establishedYear" type="text" formControlName="establishedYear" placeholder="e.g., 2008" />
-      <div class="form__errors" *ngIf="f.establishedYear.touched && f.establishedYear.invalid">
-        <small *ngIf="f.establishedYear.errors?.['required']">Required.</small>
-        <small *ngIf="f.establishedYear.errors?.['pattern']">Enter a valid year (e.g., 2008).</small>
-      </div>
-    </div>
+  <!-- Success and Error Messages -->
+  <div *ngIf="successMessage" class="success">
+    <p>{{ successMessage }}</p>
   </div>
 
-  <div class="form__actions">
-    <button type="submit" class="btn btn--primary">Create</button>
-    <button type="button" class="btn" (click)="resetForm()">Reset</button>
+  <div *ngIf="errorMessage" class="error">
+    <p>{{ errorMessage }}</p>
   </div>
-
-  <p class="msg msg--success" *ngIf="successMessage">{{ successMessage }}</p>
-  <p class="msg msg--error" *ngIf="errorMessage">{{ errorMessage }}</p>
-</form>
+</div>

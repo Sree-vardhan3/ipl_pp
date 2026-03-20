@@ -11,7 +11,7 @@ import javax.persistence.Table;
 @Table
 public class TicketBooking {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private int bookingId;
     private String email;
     @ManyToOne

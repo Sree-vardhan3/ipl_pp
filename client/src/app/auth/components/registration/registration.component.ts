@@ -1,75 +1,67 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-registration',
   templateUrl: './registration.component.html',
-  styleUrls: ['./registration.component.scss'],
+  styleUrls: ['./registration.component.scss']
 })
-export class RegistrationComponent {
-  registrationForm: FormGroup;
-  successMessage = '';
-  errorMessage = '';
+export class RegistrationComponent implements OnInit {
+  registrationForm!: FormGroup;
+  successMessage: string | null = null;
+  errorMessage: string | null = null;
 
-  constructor(private fb: FormBuilder) {
-    // ✅ Only the 4 fields required by Day 21 instructions & tests
-    this.registrationForm = this.fb.group({
-      fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
-      username: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^[A-Za-z0-9_]+$/),
-          Validators.minLength(3),
-          Validators.maxLength(30),
-        ],
-      ],
+  constructor(
+    private formBuilder: FormBuilder,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    this.registrationForm = this.formBuilder.group({
+      fullName: ['', Validators.required],
+      username: ['', Validators.required],
+      password: ['', [Validators.required, Validators.minLength(8)]],
       email: ['', [Validators.required, Validators.email]],
-      password: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/),
-        ],
-      ],
+      role: ["", [Validators.required]],
     });
   }
 
-  get f() {
-    return this.registrationForm.controls;
-  }
+onSubmit(): void {
+  if (this.registrationForm.valid) {
+    this.successMessage = null;
+    this.errorMessage = null;
 
-  onSubmit(): void {
-    this.successMessage = '';
-    this.errorMessage = '';
+    const payload = this.registrationForm.value;
 
-    if (this.registrationForm.invalid) {
-      this.registrationForm.markAllAsTouched();
-      // The spec checks invalid email specifically, but having a generic message is fine
-      this.errorMessage = 'Please fill out all required fields correctly.';
-      return;
-    }
+    this.authService.createUser(payload).subscribe({
+      next: (response) => {
+        this.successMessage =
+          (response && (response['message'] || response['msg'])) ||
+          'Registration successful!';
+        this.errorMessage = null;
+        this.registrationForm.reset();
+      },
+      error: (err: HttpErrorResponse | any) => {
+        const serverMessage =
+          err?.error?.message ||
+          err?.error?.error ||
+          (typeof err?.error === 'string' ? err.error : null);
 
-    const { username, email } = this.registrationForm.value;
-    if (this.simulateBackendError(username, email)) {
-      this.errorMessage = 'Registration failed: username or email already exists (simulated).';
-      return;
-    }
+        this.errorMessage =
+          serverMessage ||
+          err?.message ||
+          'Something went wrong. Please try again.';
+        this.successMessage = null;
 
-    console.log('Registration payload:', this.registrationForm.value);
-    this.successMessage = 'Registration successful!';
-    this.resetForm();
-  }
-
-  simulateBackendError(username: string, email: string): boolean {
-    const takenUsernames = ['admin', 'root', 'testuser'];
-    const takenEmails = ['exists@example.com', 'duplicate@sample.com'];
-    return takenUsernames.includes((username || '').toLowerCase()) ||
-           takenEmails.includes((email || '').toLowerCase());
-  }
-
-  resetForm(): void {
-    this.registrationForm.reset();
+        console.error('Create user error', err); // optional
+      },
+    });
+  } else {
+    this.registrationForm.markAllAsTouched();
+    this.errorMessage = 'Please fill out the form correctly.';
+    this.successMessage = null;
   }
 }
-``
+}

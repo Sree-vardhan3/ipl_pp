@@ -1,92 +1,79 @@
-import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { catchError, throwError } from 'rxjs';
+import { IplService } from '../../services/ipl.service';
+import { Cricketer } from '../../types/Cricketer';
+import { Team } from '../../types/Team';
 
 @Component({
-  selector: 'app-cricketer-create',
+  selector: 'app-cricketercreate',
   templateUrl: './cricketercreate.component.html',
-  styleUrls: ['./cricketercreate.component.scss'],
+  styleUrls: ['./cricketercreate.component.scss']
 })
-export class CricketerCreateComponent {
-  cricketerForm: FormGroup;
-  successMessage = '';
-  errorMessage = '';
+export class CricketerCreateComponent implements OnInit {
+  cricketerForm!: FormGroup;
+  cricketer: Cricketer | null = null;
+  successMessage: string | null = null;
+  errorMessage: string | null = null;
+  teams: Team[] = [];
 
-  constructor(private fb: FormBuilder) {
-    this.cricketerForm = this.fb.group({
-      cricketerId: ['', [Validators.required]],
-      teamId: ['', [Validators.required]],
-      cricketerName: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^[A-Za-z ]+$/),
-          Validators.minLength(2),
-          Validators.maxLength(60),
-        ],
-      ],
-      age: [
-        null,
-        [Validators.required, Validators.min(16), Validators.max(60)],
-      ],
-      nationality: [
-        '',
-        [Validators.required, Validators.pattern(/^[A-Za-z ]+$/), Validators.maxLength(40)],
-      ],
-      experience: [
-        0,
-        [Validators.required, Validators.min(0), Validators.max(40)],
-      ],
-      role: ['', [Validators.required]], // e.g., Batter, Bowler, All-rounder, WK
-      totalRuns: [
-        0,
-        [Validators.required, Validators.min(0)],
-      ],
-      totalWickets: [
-        0,
-        [Validators.required, Validators.min(0)],
-      ],
-      email: [
-        '',
-        [Validators.required, Validators.email],
-      ],
+  constructor(
+      private formBuilder: FormBuilder,
+      private iplService: IplService
+    ) {}
+
+  ngOnInit(): void {
+    this.loadTeams();
+    this.cricketerForm = this.formBuilder.group({
+      team: [null, Validators.required],
+      cricketerName: ['', Validators.required],
+      age: [null, [Validators.required, Validators.min(18)]],
+      nationality: ['', Validators.required],
+      experience: [null, [Validators.required, Validators.min(0)]],
+      role: ['', Validators.required],
+      totalRuns: [null, [Validators.min(0)]],
+      totalWickets: [null, [Validators.min(0)]],
     });
   }
 
-  get f() {
-    return this.cricketerForm.controls;
+  loadTeams(): void {
+    this.iplService.getAllTeams().subscribe((teams) => {
+      this.teams = teams;
+    });
   }
 
   onSubmit(): void {
-    this.successMessage = '';
-    this.errorMessage = '';
-
-    if (this.cricketerForm.invalid) {
-      this.cricketerForm.markAllAsTouched();
-      return;
+    if (this.cricketerForm.valid) {
+      this.iplService.addCricketer(this.cricketerForm.value).subscribe({
+        next: (response) => {
+          this.cricketer = response;
+          this.errorMessage = null;
+          console.log(this.cricketer);
+          this.cricketerForm.reset();
+        },
+        error: (error) => {
+          this.handleError(error);
+        },
+        complete: () => {
+          this.successMessage = 'Cricketer created successfully!';
+        }
+      });
     }
-
-    const { cricketerName } = this.cricketerForm.value;
-
-    if (this.simulateBackendError(cricketerName)) {
-      this.errorMessage = 'Cricketer creation failed: duplicate name (simulated).';
-      return;
-    }
-
-    console.log('Cricketer payload:', this.cricketerForm.value);
-    this.successMessage = 'Cricketer created successfully.';
-    this.resetForm();
   }
 
-  simulateBackendError(name: string): boolean {
-    // Trigger error if the cricketer name matches a predefined condition
-    return (name || '').trim().toLowerCase() === 'error player';
-  }
-
-  resetForm(): void {
-    this.cricketerForm.reset({
-      experience: 0,
-      totalRuns: 0,
-      totalWickets: 0,
-    });
+  private handleError(error: HttpErrorResponse): void {
+    if (error.error instanceof ErrorEvent) {
+      // Client-side error
+      this.errorMessage = `Client-side error: ${error.error.message}`;
+    } else {
+      // Backend error
+      this.errorMessage = `Server-side error: ${error.status} ${error.message}`;
+      // Optionally, you can handle different status codes here
+      if (error.status === 400) {
+        this.errorMessage = 'Bad request. Please check your input.';
+      }
+    }
+    this.successMessage = null;
   }
 }

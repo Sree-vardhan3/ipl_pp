@@ -1,33 +1,31 @@
-<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="form">
-  <h2 class="form__title">Login</h2>
-
-  <div class="form__field">
-    <label for="username">Username</label>
-    <input id="username" type="text" formControlName="username" />
-    <div class="form__errors" *ngIf="f.username.touched && f.username.invalid">
-      <small *ngIf="f.username.errors?.['required']">Username is required.</small>
-      <small *ngIf="f.username.errors?.['pattern']">Only letters, numbers, and underscores allowed.</small>
-      <small *ngIf="f.username.errors?.['minlength']">Minimum 3 characters.</small>
-      <small *ngIf="f.username.errors?.['maxlength']">Maximum 30 characters.</small>
+<div class="login-form-container">
+  
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <h2>Login</h2>
+    <div>
+      <label for="username">Username</label>
+      <input id="username" formControlName="username" type="text" placeholder="Enter Username">
+      <div *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched" class="error">
+        <small *ngIf="loginForm.get('username')?.hasError('required')">Username is required.</small>
+        <small *ngIf="loginForm.get('username')?.hasError('pattern')">Username cannot contain special characters.</small>
+      </div>
     </div>
-  </div>
 
-  <div class="form__field">
-    <label for="password">Password</label>
-    <input id="password" type="password" formControlName="password" />
-    <div class="form__errors" *ngIf="f.password.touched && f.password.invalid">
-      <small *ngIf="f.password.errors?.['required']">Password is required.</small>
-      <small *ngIf="f.password.errors?.['pattern']">
-        Must be at least 8 characters and include 1 uppercase, 1 lowercase, and 1 number.
-      </small>
+    <div>
+      <label for="password">Password</label>
+      <input id="password" formControlName="password" type="password" placeholder="Enter Password">
+      <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="error">
+        <small *ngIf="loginForm.get('password')?.hasError('required')">Password is required.</small>
+        <small *ngIf="loginForm.get('password')?.hasError('minlength')">Password must be at least 8 characters long.</small>
+        <small *ngIf="loginForm.get('password')?.hasError('pattern')">Password must contain at least one capital letter and one numeric digit.</small>
+      </div>
     </div>
-  </div>
 
-  <div class="form__actions">
-    <button type="submit" class="btn btn--primary">Login</button>
-    <button type="button" class="btn" (click)="resetForm()">Reset</button>
-  </div>
+    <button type="submit">Login</button>
+    <a routerLink="/auth/register" class="task-list">Sign up</a>
+    <div *ngIf="errorMessage" class="error">
+      <p>{{ errorMessage }}</p>
+    </div>
+  </form>
 
-  <p class="msg msg--success" *ngIf="successMessage">{{ successMessage }}</p>
-  <p class="msg msg--error" *ngIf="errorMessage">{{ errorMessage }}</p>
-</form>
+</div>

@@ -12,7 +12,7 @@ import javax.persistence.Table;
 @Table
 public class Vote {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private int voteId;
     private String email;
     private String category;

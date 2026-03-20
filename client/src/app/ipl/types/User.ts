@@ -1,5 +1,6 @@
 
 export class User {
+    [x: string]: any;
     userId: number;
     fullName:string;
     userName:string;
