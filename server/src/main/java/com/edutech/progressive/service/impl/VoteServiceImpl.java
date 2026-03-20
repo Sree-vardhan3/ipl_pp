@@ -29,7 +29,7 @@ public class VoteServiceImpl implements VoteService {
     @Override
     public Map<String, Long> getVotesCountOfAllCategories() {
         Map<String, Long> countsMap = new HashMap<>();
-        List<String> categories = List.of("Team", "Batsman", "Bowler", "All-rounder", "Wicketkeeper");
+        List<String> categories = List.of("Team", "Cricketer");
         for (String category : categories) {
             Long count = voteRepository.countByCategory(category);
             countsMap.put(category, count);
